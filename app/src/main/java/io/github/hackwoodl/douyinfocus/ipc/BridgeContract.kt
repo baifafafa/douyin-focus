@@ -5,6 +5,7 @@ import android.os.Bundle
 import io.github.hackwoodl.douyinfocus.core.model.AppLanguage
 import io.github.hackwoodl.douyinfocus.core.model.DailyUsageRecord
 import io.github.hackwoodl.douyinfocus.core.model.FloatingPillMode
+import io.github.hackwoodl.douyinfocus.core.model.LogMode
 import io.github.hackwoodl.douyinfocus.core.model.ModuleConfig
 import io.github.hackwoodl.douyinfocus.core.model.TimerSnapshot
 
@@ -49,6 +50,8 @@ object BridgeContract {
 
     const val KEY_APP_LANGUAGE = "app_language"
     const val KEY_DIAGNOSTIC = "diagnostic"
+    const val KEY_LOG_MODE = "log_mode"
+    const val KEY_LOG_MAX_ENTRIES = "log_max_entries"
     const val KEY_FORCE_LOCK_AT_MS = "force_lock_at_ms"
     const val KEY_CONFIG_VERSION = "config_version"
 
@@ -108,6 +111,8 @@ object BridgeContract {
 
         putString(KEY_APP_LANGUAGE, c.language.id)
         putBoolean(KEY_DIAGNOSTIC, c.diagnosticEnabled)
+        putString(KEY_LOG_MODE, c.logMode.id)
+        putInt(KEY_LOG_MAX_ENTRIES, c.logMaxEntries)
         putLong(KEY_FORCE_LOCK_AT_MS, c.forceLockRequestedAtMs)
         putLong(KEY_CONFIG_VERSION, c.configVersion)
     }
@@ -142,6 +147,8 @@ object BridgeContract {
 
         language = AppLanguage.fromId(b.getString(KEY_APP_LANGUAGE)),
         diagnosticEnabled = b.getBoolean(KEY_DIAGNOSTIC, ModuleConfig.DEFAULT_DIAGNOSTIC),
+        logMode = LogMode.fromId(b.getString(KEY_LOG_MODE)),
+        logMaxEntries = b.getInt(KEY_LOG_MAX_ENTRIES, ModuleConfig.DEFAULT_LOG_MAX_ENTRIES),
         forceLockRequestedAtMs = b.getLong(KEY_FORCE_LOCK_AT_MS, 0L),
         configVersion = b.getLong(KEY_CONFIG_VERSION, 1L)
     ).sanitized()

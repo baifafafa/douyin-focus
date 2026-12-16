@@ -3,6 +3,7 @@ package io.github.hackwoodl.douyinfocus.core.i18n
 import io.github.hackwoodl.douyinfocus.core.logic.TimeFormatter
 import io.github.hackwoodl.douyinfocus.core.model.AppLanguage
 import io.github.hackwoodl.douyinfocus.core.model.FloatingPillMode
+import io.github.hackwoodl.douyinfocus.core.model.LogMode
 import io.github.hackwoodl.douyinfocus.core.model.ModuleConfig
 import java.util.Locale
 
@@ -136,6 +137,13 @@ data class AppStrings(
     val toggleDiagnosticTitle: String,
     val toggleDiagnosticSubtitle: String,
     val diagnosticCmdHint: String,
+    val logModeTitle: String,
+    val logModeSubtitle: String,
+    val logModeLabel: (LogMode) -> String,
+    val logMaxEntriesTitle: String,
+    val logMaxEntriesSubtitle: String,
+    val logMaxEntriesUnlimited: String,
+    val logMaxEntriesLabel: (count: Int) -> String,
     val infoModuleVersion: String,
     val infoConfigSyncVersion: String,
     val infoDouyinVersion: String,
@@ -366,6 +374,19 @@ data class AppStrings(
             toggleDiagnosticTitle = "诊断日志模式",
             toggleDiagnosticSubtitle = "仅适配新版抖音时开启，输出 Fragment 与静音日志到 logcat",
             diagnosticCmdHint = "排障命令：adb logcat -s DouyinFocus",
+            logModeTitle = "日志输出策略",
+            logModeSubtitle = "默认仅输出错误，避免刷屏；排障时再切换",
+            logModeLabel = { mode ->
+                when (mode) {
+                    LogMode.OFF -> "关闭日志"
+                    LogMode.NORMAL -> "仅错误"
+                    LogMode.VERBOSE -> "收集全部"
+                }
+            },
+            logMaxEntriesTitle = "仅保留 N 条日志",
+            logMaxEntriesSubtitle = "仅「收集全部」模式生效，超过后静默，直到重新切换或重启",
+            logMaxEntriesUnlimited = "不限制",
+            logMaxEntriesLabel = { n -> "$n 条" },
             infoModuleVersion = "模块版本",
             infoConfigSyncVersion = "配置热同步版本",
             infoDouyinVersion = "本机抖音版本",
@@ -576,6 +597,19 @@ data class AppStrings(
             toggleDiagnosticTitle = "Diagnostic logging",
             toggleDiagnosticSubtitle = "Logs matched fragments and mute events to logcat for debugging",
             diagnosticCmdHint = "Command: adb logcat -s DouyinFocus",
+            logModeTitle = "Log output policy",
+            logModeSubtitle = "Errors only by default to avoid spam; switch when debugging",
+            logModeLabel = { mode ->
+                when (mode) {
+                    LogMode.OFF -> "Off"
+                    LogMode.NORMAL -> "Errors only"
+                    LogMode.VERBOSE -> "Verbose"
+                }
+            },
+            logMaxEntriesTitle = "Keep at most N entries",
+            logMaxEntriesSubtitle = "Only applies to Verbose mode; goes silent after the limit until toggled or restarted",
+            logMaxEntriesUnlimited = "Unlimited",
+            logMaxEntriesLabel = { n -> "$n entries" },
             infoModuleVersion = "Module version",
             infoConfigSyncVersion = "Sync version",
             infoDouyinVersion = "Installed Douyin",

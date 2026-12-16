@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import io.github.hackwoodl.douyinfocus.core.i18n.AppStrings
 import io.github.hackwoodl.douyinfocus.core.logic.DisciplineEngine
 import io.github.hackwoodl.douyinfocus.core.model.AppLanguage
+import io.github.hackwoodl.douyinfocus.core.model.LogMode
 import io.github.hackwoodl.douyinfocus.core.model.ModuleConfig
 import io.github.hackwoodl.douyinfocus.ipc.BridgeContract
 import io.github.hackwoodl.douyinfocus.ipc.LocalStore
@@ -38,6 +39,9 @@ class SettingsActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        val initialCfg = store.readConfig()
+        XLog.configure(initialCfg.logMode, initialCfg.logMaxEntries)
 
         if (maybeHandleControlIntent(intent)) {
             finish()
@@ -89,6 +93,7 @@ class SettingsActivity : ComponentActivity() {
                     nowWallMs = nowWallMs,
                     onUpdateConfig = { updated ->
                         config = store.writeConfig(updated)
+                        XLog.configure(config.logMode, config.logMaxEntries)
                         summary = store.readUsageSummary()
                     },
                     onEndBrowseEarly = {
@@ -166,9 +171,16 @@ class SettingsActivity : ComponentActivity() {
         if (ex.containsKey(BridgeContract.KEY_APP_LANGUAGE)) {
             cur = cur.copy(language = AppLanguage.fromId(ex.getString(BridgeContract.KEY_APP_LANGUAGE))); handled = true
         }
+        if (ex.containsKey(BridgeContract.KEY_LOG_MODE)) {
+            cur = cur.copy(logMode = LogMode.fromId(ex.getString(BridgeContract.KEY_LOG_MODE))); handled = true
+        }
+        if (ex.containsKey(BridgeContract.KEY_LOG_MAX_ENTRIES)) {
+            cur = cur.copy(logMaxEntries = ex.getInt(BridgeContract.KEY_LOG_MAX_ENTRIES)); handled = true
+        }
         if (!handled) return false
         val saved = store.writeConfig(cur)
-        android.util.Log.i(ModuleConfig.LOG_TAG, "control intent applied ver=${saved.configVersion} master=${saved.masterEnabled}")
+        XLog.configure(saved.logMode, saved.logMaxEntries)
+        XLog.i("control intent applied ver=${saved.configVersion} master=${saved.masterEnabled} logMode=${saved.logMode.id}")
         return true
     }
 

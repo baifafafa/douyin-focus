@@ -7,6 +7,7 @@ import io.github.hackwoodl.douyinfocus.core.model.AppLanguage
 import io.github.hackwoodl.douyinfocus.core.model.DailyUsageRecord
 import io.github.hackwoodl.douyinfocus.core.model.FloatingPillMode
 import io.github.hackwoodl.douyinfocus.core.model.HeartbeatInfo
+import io.github.hackwoodl.douyinfocus.core.model.LogMode
 import io.github.hackwoodl.douyinfocus.core.model.ModuleConfig
 import io.github.hackwoodl.douyinfocus.core.model.SessionLogEntry
 import io.github.hackwoodl.douyinfocus.core.model.TimerSnapshot
@@ -57,6 +58,8 @@ class LocalStore(context: Context) {
 
         language = AppLanguage.fromId(configPrefs.getString(BridgeContract.KEY_APP_LANGUAGE, null)),
         diagnosticEnabled = configPrefs.getBoolean(BridgeContract.KEY_DIAGNOSTIC, ModuleConfig.DEFAULT_DIAGNOSTIC),
+        logMode = LogMode.fromId(configPrefs.getString(BridgeContract.KEY_LOG_MODE, null)),
+        logMaxEntries = configPrefs.getInt(BridgeContract.KEY_LOG_MAX_ENTRIES, ModuleConfig.DEFAULT_LOG_MAX_ENTRIES),
         forceLockRequestedAtMs = configPrefs.getLong(BridgeContract.KEY_FORCE_LOCK_AT_MS, 0L),
         configVersion = configPrefs.getLong(BridgeContract.KEY_CONFIG_VERSION, 1L)
     ).sanitized()
@@ -94,6 +97,8 @@ class LocalStore(context: Context) {
             .putInt(BridgeContract.KEY_CURFEW_END_MIN, clean.curfewEndMinute)
             .putString(BridgeContract.KEY_APP_LANGUAGE, clean.language.id)
             .putBoolean(BridgeContract.KEY_DIAGNOSTIC, clean.diagnosticEnabled)
+            .putString(BridgeContract.KEY_LOG_MODE, clean.logMode.id)
+            .putInt(BridgeContract.KEY_LOG_MAX_ENTRIES, clean.logMaxEntries)
             .putLong(BridgeContract.KEY_FORCE_LOCK_AT_MS, clean.forceLockRequestedAtMs)
             .putLong(BridgeContract.KEY_CONFIG_VERSION, clean.configVersion)
             .commit()

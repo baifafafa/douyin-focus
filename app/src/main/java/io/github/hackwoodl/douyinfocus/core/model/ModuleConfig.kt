@@ -30,6 +30,17 @@ enum class FloatingPillMode(val id: String) {
     }
 }
 
+enum class LogMode(val id: String) {
+    OFF("off"),          // 关闭日志
+    NORMAL("normal"),    // 仅输出错误 e()
+    VERBOSE("verbose");  // 收集全部日志 i/d/e
+
+    companion object {
+        fun fromId(id: String?): LogMode =
+            entries.firstOrNull { it.id == id } ?: NORMAL
+    }
+}
+
 data class ModuleConfig(
     val masterEnabled: Boolean = DEFAULT_MASTER_ENABLED,
     val allowFollowTab: Boolean = DEFAULT_ALLOW_FOLLOW_TAB,
@@ -65,6 +76,8 @@ data class ModuleConfig(
 
     val language: AppLanguage = AppLanguage.SYSTEM,
     val diagnosticEnabled: Boolean = DEFAULT_DIAGNOSTIC,
+    val logMode: LogMode = LogMode.NORMAL,
+    val logMaxEntries: Int = DEFAULT_LOG_MAX_ENTRIES,
     val forceLockRequestedAtMs: Long = 0L,
     val configVersion: Long = 1L
 ) {
@@ -84,7 +97,8 @@ data class ModuleConfig(
             dailyMaxSessions = dailyMaxSessions.coerceIn(1, 30),
             dayResetHour = dayResetHour.coerceIn(0, 23),
             curfewStartMinute = curfewStartMinute.coerceIn(0, 24 * 60 - 1),
-            curfewEndMinute = curfewEndMinute.coerceIn(0, 24 * 60 - 1)
+            curfewEndMinute = curfewEndMinute.coerceIn(0, 24 * 60 - 1),
+            logMaxEntries = logMaxEntries.coerceIn(0, 10000)
         )
     }
 
@@ -123,6 +137,8 @@ data class ModuleConfig(
         const val DEFAULT_CURFEW_END_MIN = 7 * 60
 
         const val DEFAULT_DIAGNOSTIC = false
+
+        const val DEFAULT_LOG_MAX_ENTRIES = 0 // 0 = 不限制；仅 VERBOSE 模式生效
 
         val QUICK_DURATIONS_MIN = listOf(5, 10, 15)
         val REMINDER_MINUTES = listOf(10, 5, 2)

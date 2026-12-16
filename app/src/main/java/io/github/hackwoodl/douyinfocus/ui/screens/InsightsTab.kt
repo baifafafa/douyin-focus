@@ -1,5 +1,6 @@
 package io.github.hackwoodl.douyinfocus.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -38,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import io.github.hackwoodl.douyinfocus.BuildConfig
 import io.github.hackwoodl.douyinfocus.core.model.AppLanguage
 import io.github.hackwoodl.douyinfocus.core.model.DailyUsageRecord
+import io.github.hackwoodl.douyinfocus.core.model.LogMode
 import io.github.hackwoodl.douyinfocus.core.model.ModuleConfig
 import io.github.hackwoodl.douyinfocus.core.model.UsageSummary
 import io.github.hackwoodl.douyinfocus.ui.LocalStrings
@@ -56,6 +58,8 @@ fun InsightsTab(
     onToggleLauncherIconHidden: (Boolean) -> Unit,
     onToggleDiagnostic: (Boolean) -> Unit,
     onClearStats: () -> Unit,
+    onSelectLogMode: (LogMode) -> Unit = {},
+    onChangeLogMaxEntries: (Int) -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val s = LocalStrings.current
@@ -207,6 +211,62 @@ fun InsightsTab(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                         )
+                    }
+                }
+
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                // 日志策略
+                Column {
+                    Text(
+                        text = s.logModeTitle,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = s.logModeSubtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        LogMode.entries.forEach { mode ->
+                            FilterChip(
+                                selected = config.logMode == mode,
+                                onClick = { onSelectLogMode(mode) },
+                                label = { Text(s.logModeLabel(mode)) }
+                            )
+                        }
+                    }
+                }
+
+                AnimatedVisibility(visible = config.logMode == LogMode.VERBOSE) {
+                    Column {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = s.logMaxEntriesTitle,
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            text = s.logMaxEntriesSubtitle,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(0, 50, 100, 200, 500).forEach { n ->
+                                FilterChip(
+                                    selected = config.logMaxEntries == n,
+                                    onClick = { onChangeLogMaxEntries(n) },
+                                    label = { Text(if (n == 0) s.logMaxEntriesUnlimited else s.logMaxEntriesLabel(n)) }
+                                )
+                            }
+                        }
                     }
                 }
 

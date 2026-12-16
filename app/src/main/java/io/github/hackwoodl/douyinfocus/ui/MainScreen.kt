@@ -138,7 +138,9 @@ fun MainScreen(
                         onSelectLanguage = { onUpdateConfig(config.copy(language = it)) },
                         onToggleLauncherIconHidden = onToggleLauncherIconHidden,
                         onToggleDiagnostic = { onUpdateConfig(config.copy(diagnosticEnabled = it)) },
-                        onClearStats = onClearStats
+                        onClearStats = onClearStats,
+                        onSelectLogMode = { onUpdateConfig(config.copy(logMode = it)) },
+                        onChangeLogMaxEntries = { onUpdateConfig(config.copy(logMaxEntries = it)) }
                     )
                 }
             }

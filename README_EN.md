@@ -1,38 +1,42 @@
-# DouyinFocus
+## What this fork changes
 
-[简体中文](README.md) | **English**
+This fork is based on **douyin-focus 2.1.0** by the original author [@HackwoodL](https://github.com/HackwoodL). It does only one thing: **turns the previously uncontrollable log spam into a configurable logging policy**.
 
-An LSPosed / Xposed self-discipline module for Douyin. Blocks passive recommendation feeds to stop endless scrolling, while keeping active search, DMs, and profiles unaffected.
+### Logging switch
 
-<p align="center">
-  <img src="docs/screenshots/blackout.png" width="240" alt="Minimal AMOLED blackout shield" />
-  &nbsp;&nbsp;
-  <img src="docs/screenshots/cooldown.png" width="240" alt="2-hour cooldown lock" />
-</p>
+Go to Settings → **Insights** → **Log output policy**. Three modes are available:
 
-## Features
+| Mode | Behavior |
+|---|---|
+| **Off** | `i / d / e` are all silent; nothing is output to logcat or LSPosed logs |
+| **Errors only (default)** | Only `e()` is output; `i / d` are silent. This is the default after upgrading, so there is no sudden log spam |
+| **Verbose** | Outputs `i / d / e` for debugging |
 
-- **Pure-Black Shield & Zero-Leak Mute**: Locally blacks out passive home feeds with an optional hot-toggleable Following allowlist (off by default). Tri-layer muting (`TTPlayer` JNI + `TTVideoEngine` + `AudioTrack`) stops cold-start leaks and resumes paused playback automatically on break.
-- **Timed Breaks / Permanent Block**: Default 15 min break (30 min default custom cap) followed by 2h mandatory cooldown with one-tap early lock, or turn on Permanent Block Mode to lock immediately and remove break access.
-- **Optional Limits & Bottom-Bar Cleanup**: Daily quota cap, scheduled curfew, and independent toggles to hide Friends / Mall / `+` / Messages tabs (all off by default; Home and Me are always kept, and hiding the active tab switches back to Home).
-- **Native Experience**: Material 3 UI, EN/ZH switching, and live hot-sync with zero restarts.
+In **Verbose** mode, a **"Keep at most N entries"** option appears (presets: 0 / 50 / 100 / 200 / 500; `0` means unlimited). After the limit is reached, logging goes silent until the mode is toggled again or the host process is restarted.
 
-## Usage
+### Modified files
 
-1. Download and install the APK from [Releases](../../releases).
-2. Enable the module in LSPosed and select **Douyin** only.
-3. Force-stop and relaunch Douyin.
+| File | Change |
+|---|---|
+| `core/model/ModuleConfig.kt` | Added `LogMode` enum, `logMode` / `logMaxEntries` fields and defaults, and `sanitized()` normalization |
+| `ipc/BridgeContract.kt` | Added `KEY_LOG_MODE` / `KEY_LOG_MAX_ENTRIES`, and added logging fields to `configToBundle` / `bundleToConfig`; also fixed `dailyMaxMinutes` / `dailyMaxSessions` not being passed through the Bundle |
+| `ipc/LocalStore.kt` | Added logging field read/write in `readConfig()` / `writeConfig()` |
+| `XLog.kt` | Rewritten to control output by `LogMode`; default `NORMAL` only outputs `e()`; `VERBOSE` mode supports the `logMaxEntries` limit |
+| `hook/HostBridgeClient.kt` | Calls `XLog.configure(...)` after config hot-sync, before emitting logs |
+| `SettingsActivity.kt` | Applies logging policy on startup, config update, and ADB control intent; replaced bare `android.util.Log.i` with `XLog.i` |
+| `ui/screens/InsightsTab.kt` | Added log mode selection and the "Keep at most N entries" option under "App Settings & Diagnostics" |
+| `ui/MainScreen.kt` | Passes logging config callbacks to `InsightsTab` |
+| `core/i18n/AppStrings.kt` | Added Chinese/English strings for the logging switch |
 
-## Build
+**Other files are unchanged.** The `XLog.i/d/e` call signatures remain the same, so existing hook code does not need adjustment.
 
-Requires JDK 17+ and Android SDK (API 35):
+### Compatibility
+
+- The default logging mode is **Errors only**. No functional logic is changed; only log output is reduced.
+- The mode can be switched live in Settings. The host process applies the new logging policy on the next config hot-sync (up to about 1.5 seconds, depending on the `HostBridgeClient` version-check throttle).
+- ADB / script control is also supported:
 
 ```bash
-./gradlew testDebugUnitTest assembleDebug
-```
-
-## Notes & License
-
-- Supports Android 8.1 to 17 and LSPosed v1.9 to v2.x; verified on Douyin `41.3.0`.
-- Unofficial third-party project unaffiliated with ByteDance or Douyin. Zero network access or telemetry; for personal digital wellbeing only.
-- Licensed under [GPL-3.0](LICENSE).
+am start -n io.github.hackwoodl.douyinfocus/.SettingsActivity \
+  --es log_mode verbose \
+  --ei log_max_entries 200

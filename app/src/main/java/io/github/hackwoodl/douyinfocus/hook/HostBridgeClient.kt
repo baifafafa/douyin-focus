@@ -76,6 +76,8 @@ object HostBridgeClient {
                 var changed = false
                 if (cb != null) {
                     val newCfg = BridgeContract.bundleToConfig(cb)
+                    // 先应用日志策略，再打后续日志，避免"配置同步完成"这条按旧策略输出
+                    XLog.configure(newCfg.logMode, newCfg.logMaxEntries)
                     changed = !configLoaded || newCfg != config
                     config = newCfg
                     configLoaded = true
@@ -83,7 +85,7 @@ object HostBridgeClient {
                         XLog.i(
                             "配置同步完成 ver=${newCfg.configVersion} master=${newCfg.masterEnabled} " +
                                 "perm=${newCfg.permanentBlockMode} follow=${newCfg.allowFollowTab} " +
-                                "cooldown=${newCfg.cooldownMinutes}m"
+                                "cooldown=${newCfg.cooldownMinutes}m logMode=${newCfg.logMode.id}"
                         )
                     }
                 }
